@@ -1,0 +1,27 @@
+name: Validate dataset
+
+on:
+  push:
+    paths:
+      - "data/**"
+      - "scripts/validate_dataset.py"
+      - ".github/workflows/validate-dataset.yml"
+  pull_request:
+    paths:
+      - "data/**"
+      - "scripts/validate_dataset.py"
+      - ".github/workflows/validate-dataset.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate JSONL
+        run: python scripts/validate_dataset.py data/programming_ru_seed.jsonl
