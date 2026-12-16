@@ -1,17 +1,19 @@
-name: Validate dataset
+name: Validate project
 
 on:
   push:
     paths:
       - "data/**"
-      - "scripts/validate_dataset.py"
-      - "scripts/prepare_dataset.py"
+      - "scripts/**"
+      - "training/**"
+      - "evaluation/**"
       - ".github/workflows/validate-dataset.yml"
   pull_request:
     paths:
       - "data/**"
-      - "scripts/validate_dataset.py"
-      - "scripts/prepare_dataset.py"
+      - "scripts/**"
+      - "training/**"
+      - "evaluation/**"
       - ".github/workflows/validate-dataset.yml"
 
 permissions:
@@ -25,9 +27,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Validate 100 examples
+      - name: Validate 100 dataset examples
         run: python scripts/validate_dataset.py data/programming_ru_100.jsonl
       - name: Build deterministic train and validation split
         run: python scripts/prepare_dataset.py --input data/programming_ru_100.jsonl --output-dir /tmp/codepilot-splits
       - name: Check split size
         run: python -c "import json; d=json.load(open('/tmp/codepilot-splits/manifest.json')); assert d['total']==100 and d['train']+d['validation']==100; print(d)"
+      - name: Compile Python source files
+        run: python -m compileall -q scripts training evaluation
+      - name: Validate Colab notebook JSON
+        run: python -c "import json; n=json.load(open('training/CodePilot_Colab.ipynb', encoding='utf-8')); assert n['nbformat']==4 and len(n['cells'])>=5; print('Notebook JSON OK')"
