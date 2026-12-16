@@ -4,8 +4,10 @@ CodePilot AI — эксперимент по адаптации открытой
 
 ## Что уже есть
 
-- `data/programming_ru_seed.jsonl` — первая подборка из 20 русскоязычных диалогов по Python, JavaScript, TypeScript, C++, Go, Rust, Kotlin, Java, SQL, Bash, Docker и GitHub Actions.
+- `data/programming_ru_100.jsonl` — основной набор из 100 русскоязычных диалогов по Python, JavaScript, TypeScript, C++, Go, Rust, Kotlin, Java, SQL, Bash, Docker и GitHub Actions.
+- `data/programming_ru_seed.jsonl` и `data/programming_ru_60.jsonl` — промежуточные версии набора.
 - `scripts/validate_dataset.py` — проверка JSONL, структуры диалогов и ролей.
+- `scripts/prepare_dataset.py` — воспроизводимое разделение на train/validation без точных дублей.
 - `.github/workflows/validate-dataset.yml` — автоматическая проверка датасета в GitHub Actions.
 - `training/README.md` — план подготовки и бесплатного мобильного процесса LoRA-обучения.
 
@@ -17,14 +19,15 @@ CodePilot AI — эксперимент по адаптации открытой
 {"messages":[{"role":"system","content":"..."},{"role":"user","content":"..."},{"role":"assistant","content":"..."}]}
 ```
 
-Данные постепенно расширяются. Текущая версия — seed-набор из 20 примеров; он ещё не является финальным датасетом на 100+ примеров и не должен выдаваться за завершённое обучение.
+Данные постепенно расширяются. Основной набор содержит 100 примеров. Это начальный курируемый набор, а не большой промышленный корпус; качество модели после обучения нужно отдельно измерить на независимом тестовом наборе.
 
 ## Проверка
 
 Из корня репозитория:
 
 ```bash
-python scripts/validate_dataset.py data/programming_ru_seed.jsonl
+python scripts/validate_dataset.py data/programming_ru_100.jsonl
+python scripts/prepare_dataset.py --input data/programming_ru_100.jsonl --output-dir data/splits
 ```
 
 GitHub Actions запускает эту проверку при изменениях датасета и валидатора.
