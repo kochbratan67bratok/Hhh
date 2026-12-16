@@ -5,11 +5,13 @@ on:
     paths:
       - "data/**"
       - "scripts/validate_dataset.py"
+      - "scripts/prepare_dataset.py"
       - ".github/workflows/validate-dataset.yml"
   pull_request:
     paths:
       - "data/**"
       - "scripts/validate_dataset.py"
+      - "scripts/prepare_dataset.py"
       - ".github/workflows/validate-dataset.yml"
 
 permissions:
@@ -23,5 +25,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Validate JSONL
-        run: python scripts/validate_dataset.py data/programming_ru_seed.jsonl
+      - name: Validate 100 examples
+        run: python scripts/validate_dataset.py data/programming_ru_100.jsonl
+      - name: Build deterministic train and validation split
+        run: python scripts/prepare_dataset.py --input data/programming_ru_100.jsonl --output-dir /tmp/codepilot-splits
+      - name: Check split size
+        run: python -c "import json; d=json.load(open('/tmp/codepilot-splits/manifest.json')); assert d['total']==100 and d['train']+d['validation']==100; print(d)"
