@@ -1,0 +1,10 @@
+{"category":"Python debugging","prompt":"В функции ниже почему ошибка для пустого списка и как исправить? def average(xs): return sum(xs) / len(xs). Дай безопасный вариант и тесты."}
+{"category":"JavaScript async","prompt":"Напиши функцию, которая ограничивает число одновременно выполняющихся async задач и сохраняет порядок результатов."}
+{"category":"C++ memory","prompt":"Объясни, почему возвращать указатель на локальный массив нельзя. Покажи современный безопасный C++ вариант."}
+{"category":"SQL safety","prompt":"Покажи параметризованный запрос PostgreSQL для поиска пользователя по email и объясни, почему конкатенация опасна."}
+{"category":"TypeScript types","prompt":"Напиши type guard для unknown, который проверяет объект с полями id: string и enabled: boolean."}
+{"category":"Go concurrency","prompt":"Напиши пример worker pool на Go с каналом задач, WaitGroup и корректным закрытием канала."}
+{"category":"Rust errors","prompt":"Напиши функцию чтения файла в Rust, которая возвращает Result<String, std::io::Error>."}
+{"category":"Kotlin Android","prompt":"Как не блокировать главный поток Android при сетевом запросе? Покажи короткий пример с coroutine."}
+{"category":"Security review","prompt":"Проведи обзор безопасности такого подхода: сервер принимает имя файла и сохраняет его как uploadDir + '/' + имя. Перечисли риски и безопасный план исправления."}
+{"category":"Testing","prompt":"Предложи unit-тесты для функции rate_limit, которая должна разрешать не более 5 операций за минуту. Укажи граничные случаи."}
