@@ -140,6 +140,10 @@ def main():
         ],
     )
     model = get_peft_model(model, lora)
+    # With gradient checkpointing, ensure the embedding outputs require grads.
+    # Otherwise reentrant checkpointing can detach the graph before LoRA layers.
+    if hasattr(model, "enable_input_require_grads"):
+        model.enable_input_require_grads()
     model.print_trainable_parameters()
 
     train_records = read_jsonl(args.train)
