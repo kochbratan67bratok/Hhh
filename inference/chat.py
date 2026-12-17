@@ -11,6 +11,16 @@ DEFAULT_MODEL = "Qwen/Qwen2.5-Coder-1.5B-Instruct"
 SYSTEM_ID_PATH = Path(__file__).with_name("system_id.txt")
 SYSTEM_ID = SYSTEM_ID_PATH.read_text(encoding="utf-8").strip()
 
+
+def is_adapter_dir(path: Path) -> bool:
+    """Return true only for a complete PEFT adapter directory."""
+    if not (path / "adapter_config.json").is_file():
+        return False
+    return any(
+        (path / filename).is_file()
+        for filename in ("adapter_model.safetensors", "adapter_model.bin")
+    )
+
 SYSTEM_PROMPT = f"""Ты — CodePilot AI, русскоязычный ИИ-ассистент по программированию.
 
 ИДЕНТИЧНОСТЬ
@@ -127,7 +137,7 @@ def main():
     adapter_path = None
     if args.adapter:
         adapter_path = Path(args.adapter).expanduser()
-        if not (adapter_path / "adapter_config.json").is_file():
+        if not is_adapter_dir(adapter_path):
             raise SystemExit(f"LoRA-адаптер не найден или неполный: {adapter_path}")
     elif not args.base_only:
         candidates = [
@@ -137,7 +147,7 @@ def main():
             Path("output/codepilot-qwen-coder-lora"),
         ]
         adapter_path = next(
-            (path for path in candidates if (path / "adapter_config.json").is_file()),
+            (path for path in candidates if is_adapter_dir(path)),
             None,
         )
 
