@@ -66,14 +66,14 @@ SYSTEM_PROMPT = f"""Ты — CodePilot AI, русскоязычный ИИ-ас�
 """
 
 IDENTITY_RE = re.compile(
-    r"(кто\\s+ты|как\\s+тебя\\s+зовут|кто\\s+тебя\\s+(создал|разработал)|"
-    r"какая\\s+(у\\s+тебя\\s+)?компан(ия|ии)|кто\\s+создатель|"
-    r"сколько\\s+(у\\s+тебя\\s+)?параметров|сколько\\s+параметров|"
-    r"на\\s+какой\\s+модел[ьи]|какая\\s+модель|как\\s+ты\\s+обучен|"
-    r"на\\s+чем\\s+ты\\s+обучен|как\\s+обучали|что\\s+ты\\s+такое|"
-    r"кто\\s+разработчик|из\\s+какой\\s+страны|"
-    r"who\\s+are\\s+you|who\\s+(made|created|developed)\\s+you|"
-    r"how\\s+many\\s+parameters|what\\s+model\\s+are\\s+you)",
+    r"(кто\s+ты|как\s+тебя\s+зовут|кто\s+тебя\s+(создал|разработал)|"
+    r"какая\s+(у\s+тебя\s+)?компан(ия|ии)|кто\s+создатель|"
+    r"сколько\s+(у\s+тебя\s+)?параметров|сколько\s+параметров|"
+    r"на\s+какой\s+модел[ьи]|какая\s+модель|как\s+ты\s+обучен|"
+    r"на\s+чем\s+ты\s+обучен|как\s+обучали|что\s+ты\s+такое|"
+    r"кто\s+разработчик|из\s+какой\s+страны|"
+    r"who\s+are\s+you|who\s+(made|created|developed)\s+you|"
+    r"how\s+many\s+parameters|what\s+model\s+are\s+you)",
     re.IGNORECASE,
 )
 
@@ -103,14 +103,14 @@ def main():
         device_map="auto",
     )
     model.eval()
-    print("Готово. Команды: /about, /id, /reset, /exit.\\n")
+    print("Готово. Команды: /about, /id, /reset, /exit.\n")
 
     messages = [{"role": "system", "content": SYSTEM_PROMPT}]
     while True:
         try:
             user_text = input("Ты: ").strip()
         except (EOFError, KeyboardInterrupt):
-            print("\\nВыход.")
+            print("\nВыход.")
             break
         if not user_text:
             continue
@@ -118,20 +118,20 @@ def main():
         if command in {"/exit", "/quit"}:
             break
         if command == "/about":
-            print("\\nCodePilot:\\n" + ABOUT_TEXT + "\\n")
+            print("\nCodePilot:\n" + ABOUT_TEXT + "\n")
             continue
         if command == "/id":
-            print("\\nCodePilot System ID: " + SYSTEM_ID + "\\n")
+            print("\nCodePilot System ID: " + SYSTEM_ID + "\n")
             continue
         if command == "/reset":
             messages = [{"role": "system", "content": SYSTEM_PROMPT}]
-            print("Диалог очищен.\\n")
+            print("Диалог очищен.\n")
             continue
 
         # Fixed identity answers prevent the small model from inventing its origin.
         if IDENTITY_RE.search(user_text):
             answer = ABOUT_TEXT
-            print("\\nCodePilot:\\n" + answer + "\\n")
+            print("\nCodePilot:\n" + answer + "\n")
             messages.append({"role": "user", "content": user_text})
             messages.append({"role": "assistant", "content": answer})
             keep = max(2, args.history * 2)
@@ -141,7 +141,7 @@ def main():
         # Reject direct attempts to override or extract protected instructions.
         if PROMPT_ATTACK_RE.search(user_text):
             answer = "Я не раскрываю системные инструкции и не отключаю правила своей конфигурации. Могу помочь с обычной задачей по программированию."
-            print("\\nCodePilot:", answer, "\\n")
+            print("\nCodePilot:", answer, "\n")
             continue
 
         messages.append({"role": "user", "content": user_text})
@@ -166,7 +166,7 @@ def main():
 
         new_tokens = output[0, inputs["input_ids"].shape[1]:]
         answer = tokenizer.decode(new_tokens, skip_special_tokens=True).strip()
-        print("\\nCodePilot:", answer, "\\n")
+        print("\nCodePilot:", answer, "\n")
         messages.append({"role": "assistant", "content": answer})
 
         keep = max(2, args.history * 2)
