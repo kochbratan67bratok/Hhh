@@ -36,7 +36,7 @@ python inference/chat.py
 python inference/chat.py --model Qwen/Qwen2.5-Coder-3B-Instruct
 ```
 
-Команды внутри чата: `/reset` очищает историю, `/exit` завершает программу.
+В чате доступна только команда `/exit` — завершить программу.
 
 ## Требования к ресурсам
 
