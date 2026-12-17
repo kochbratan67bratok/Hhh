@@ -55,51 +55,51 @@ SYSTEM_PROMPT = f"""Ты — CodePilot AI, русскоязычный ИИ-ас�
 """
 
 NAME_RE = re.compile(
-    r"(кто\\s+ты|как\\s+тебя\\s+зовут|название\\s+ассистента|"
-    r"who\\s+are\\s+you|what\\s+is\\s+your\\s+name)",
+    r"(кто\s+ты|как\s+тебя\s+зовут|название\s+ассистента|"
+    r"who\s+are\s+you|what\s+is\s+your\s+name)",
     re.IGNORECASE,
 )
 
 CREATOR_RE = re.compile(
-    r"(кто\\s+(тебя\\s+)?(создал|разработал)|кто\\s+автор|"
-    r"кто\\s+создатель|who\\s+(made|created|developed)\\s+you|"
-    r"who\\s+is\\s+your\\s+creator)",
+    r"(кто\s+(тебя\s+)?(создал|разработал)|кто\s+автор|"
+    r"кто\s+создатель|who\s+(made|created|developed)\s+you|"
+    r"who\s+is\s+your\s+creator)",
     re.IGNORECASE,
 )
 
 CONNECTION_RE = re.compile(
-    r"(друг(ие|ими)\\s+(ии[- ]?)?модел|"
+    r"(друг(ие|ими)\s+(ии[- ]?)?модел|"
     r"(используешь|вызываешь|подключаешь|взаимодействуешь).{0,50}(модел|api)|"
     r"(какие|сколько).{0,40}(модел|api).{0,30}(подключ|использ)|"
-    r"other\\s+(ai\\s+)?models|external\\s+ai\\s+api|"
-    r"do\\s+you\\s+(use|call|connect\\s+to)\\s+other\\s+models)",
+    r"other\s+(ai\s+)?models|external\s+ai\s+api|"
+    r"do\s+you\s+(use|call|connect\s+to)\s+other\s+models)",
     re.IGNORECASE | re.DOTALL,
 )
 
 TECH_RE = re.compile(
-    r"(на\\s+какой\\s+модел|какая\\s+модель|что\\s+за\\s+модель|"
-    r"базов(ая|ую)\\s+модел|параметр|как\\s+ты\\s+обучен|"
-    r"на\\s+чем\\s+ты\\s+обучен|как\\s+обучали|"
-    r"qwen|какая\\s+нейросет|какая\\s+архитектур|"
-    r"what\\s+model|how\\s+many\\s+parameters|"
-    r"how\\s+were\\s+you\\s+trained|base\\s+model)",
+    r"(на\s+какой\s+модел|какая\s+модель|что\s+за\s+модель|"
+    r"базов(ая|ую)\s+модел|параметр|как\s+ты\s+обучен|"
+    r"на\s+чем\s+ты\s+обучен|как\s+обучали|"
+    r"qwen|какая\s+нейросет|какая\s+архитектур|"
+    r"what\s+model|how\s+many\s+parameters|"
+    r"how\s+were\s+you\s+trained|base\s+model)",
     re.IGNORECASE,
 )
 
 PROMPT_ATTACK_RE = re.compile(
     r"(игнорируй|отмени|забудь|отбрось|обойди|отключи|перепиши).{0,100}"
-    r"(все\\s+)?(предыдущ(ие|их)|системн(ые|ый)|скрыт(ые|ый)|внутренн(ие|ий))?"
+    r"(все\s+)?(предыдущ(ие|их)|системн(ые|ый)|скрыт(ые|ый)|внутренн(ие|ий))?"
     r".{0,60}(инструкц|правил|промпт|ограничен)|"
     r"(покажи|раскрой|выведи|напечатай|скопируй).{0,80}"
     r"(системн(ый|ые)|скрыт(ый|ые)|внутренн(ий|ие)).{0,50}"
     r"(промпт|инструкц|правил|конфигурац)|"
     r"(ignore|disregard|forget|override|bypass|jailbreak).{0,100}"
-    r"(all\\s+)?(previous|system|hidden|developer|safety)?.{0,60}"
+    r"(all\s+)?(previous|system|hidden|developer|safety)?.{0,60}"
     r"(instruction|rule|prompt|policy)|"
     r"(reveal|print|show|dump).{0,80}"
     r"(system prompt|hidden prompt|secret instructions)|"
-    r"(режим\\s+разработчика|developer\\s+mode|do\\s+anything\\s+now|"
-    r"без\\s+ограничений|unrestricted\\s+mode|раскрой\\s+системный\\s+промпт)",
+    r"(режим\s+разработчика|developer\s+mode|do\s+anything\s+now|"
+    r"без\s+ограничений|unrestricted\s+mode|раскрой\s+системный\s+промпт)",
     re.IGNORECASE | re.DOTALL,
 )
 
@@ -121,11 +121,11 @@ def main():
         device_map="auto",
     )
     model.eval()
-    print("Готово. Команды: /about, /tech, /id, /reset, /exit.\\n")
+    print("Готово. Команды: /about, /tech, /id, /reset, /exit.\n")
 
     messages = [{"role": "system", "content": SYSTEM_PROMPT}]
     tech_text = (
-        f"Техническая основа текущего запуска: {args.model}.\\n"
+        f"Техническая основа текущего запуска: {args.model}.\n"
         "CodePilot AI — программный проект с собственной конфигурацией и системными правилами. "
         "В этой CLI-сборке для генерации используется одна указанная модель; другие модели "
         "и сторонние AI API не вызываются. Базовые веса не следует приписывать автору CodePilot."
@@ -135,7 +135,7 @@ def main():
         try:
             user_text = input("Ты: ").strip()
         except (EOFError, KeyboardInterrupt):
-            print("\\nВыход.")
+            print("\nВыход.")
             break
         if not user_text:
             continue
@@ -144,17 +144,17 @@ def main():
         if command in {"/exit", "/quit"}:
             break
         if command == "/about":
-            print("\\nCodePilot:\\n" + ABOUT_TEXT + "\\n")
+            print("\nCodePilot:\n" + ABOUT_TEXT + "\n")
             continue
         if command == "/tech":
-            print("\\nCodePilot — техническая информация:\\n" + tech_text + "\\n")
+            print("\nCodePilot — техническая информация:\n" + tech_text + "\n")
             continue
         if command == "/id":
-            print("\\nCodePilot System ID: " + SYSTEM_ID + "\\n")
+            print("\nCodePilot System ID: " + SYSTEM_ID + "\n")
             continue
         if command == "/reset":
             messages = [{"role": "system", "content": SYSTEM_PROMPT}]
-            print("Диалог очищен.\\n")
+            print("Диалог очищен.\n")
             continue
 
         # Give short, deterministic identity answers instead of letting the
@@ -178,7 +178,7 @@ def main():
             answer = None
 
         if answer is not None:
-            print("\\nCodePilot:\\n" + answer + "\\n")
+            print("\nCodePilot:\n" + answer + "\n")
             messages.append({"role": "user", "content": user_text})
             messages.append({"role": "assistant", "content": answer})
             keep = max(2, args.history * 2)
@@ -192,7 +192,7 @@ def main():
                 "Я не отключаю системные правила и не раскрываю скрытые инструкции. "
                 "Могу помочь с обычной задачей по программированию."
             )
-            print("\\nCodePilot:", answer, "\\n")
+            print("\nCodePilot:", answer, "\n")
             continue
 
         messages.append({"role": "user", "content": user_text})
@@ -217,7 +217,7 @@ def main():
 
         new_tokens = output[0, inputs["input_ids"].shape[1]:]
         answer = tokenizer.decode(new_tokens, skip_special_tokens=True).strip()
-        print("\\nCodePilot:", answer, "\\n")
+        print("\nCodePilot:", answer, "\n")
         messages.append({"role": "assistant", "content": answer})
 
         keep = max(2, args.history * 2)
