@@ -69,7 +69,7 @@ TECH_RE = re.compile(
     r"(на\s+какой\s+модел|какая\s+модель|что\s+за\s+модель|"
     r"базов(ая|ую)\s+модел|параметр|как\s+ты\s+обучен|"
     r"на\s+чем\s+ты\s+обучен|как\s+обучали|"
-    r"qwen|какая\s+нейросет|какая\s+архитектур|"
+    r"какая\s+нейросет|какая\s+архитектур|"
     r"what\s+model|how\s+many\s+parameters|"
     r"how\s+were\s+you\s+trained|base\s+model)",
     re.IGNORECASE,
@@ -97,8 +97,10 @@ def main():
     parser = argparse.ArgumentParser(description="CodePilot AI — local inference")
     parser.add_argument("--model", default=DEFAULT_MODEL, help="ID or local path of the model to load")
     parser.add_argument("--max-new-tokens", type=int, default=1200)
-    parser.add_argument("--temperature", type=float, default=0.2)
+    parser.add_argument("--temperature", type=float, default=0.0, help="0 = deterministic generation")
     parser.add_argument("--history", type=int, default=8, help="Сколько последних пар диалога хранить")
+    parser.add_argument("--adapter", default=None, help="Путь к LoRA-адаптеру CodePilot")
+    parser.add_argument("--base-only", action="store_true", help="Запустить базовую модель без LoRA")
     args = parser.parse_args()
 
     print("Загрузка CodePilot AI...")
@@ -110,6 +112,37 @@ def main():
         device_map="auto",
     )
     model.eval()
+
+    # Prefer the newest fine-tuned adapter. Never silently claim it is loaded.
+    adapter_path = None
+    if args.adapter:
+        adapter_path = Path(args.adapter).expanduser()
+        if not (adapter_path / "adapter_config.json").is_file():
+            raise SystemExit(f"LoRA-адаптер не найден или неполный: {adapter_path}")
+    elif not args.base_only:
+        candidates = [
+            Path("/content/drive/MyDrive/CodePilot/codepilot-qwen-4stage-lora"),
+            Path("/content/drive/MyDrive/CodePilot/codepilot-qwen-lora"),
+            Path("/content/Hhh/output/codepilot-qwen-coder-lora"),
+            Path("output/codepilot-qwen-coder-lora"),
+        ]
+        adapter_path = next(
+            (path for path in candidates if (path / "adapter_config.json").is_file()),
+            None,
+        )
+
+    if adapter_path is not None:
+        try:
+            from peft import PeftModel
+        except ImportError as exc:
+            raise SystemExit("Для загрузки LoRA установи зависимости: pip install -r inference/requirements.txt") from exc
+        model = PeftModel.from_pretrained(model, str(adapter_path), is_trainable=False)
+        model.eval()
+        print(f"LoRA-адаптер CodePilot подключён: {adapter_path}")
+    else:
+        print("ВНИМАНИЕ: LoRA-адаптер не найден. Сейчас работает базовая модель без дообучения.")
+        print("Подключи Google Drive или укажи путь через --adapter.")
+
     print("Готово. Для выхода введи /exit.\n")
 
     messages = [{"role": "system", "content": SYSTEM_PROMPT}]
@@ -185,6 +218,7 @@ def main():
             "do_sample": args.temperature > 0,
             "pad_token_id": tokenizer.eos_token_id,
             "eos_token_id": tokenizer.eos_token_id,
+            "repetition_penalty": 1.05,
         }
         if args.temperature > 0:
             generation["temperature"] = args.temperature
