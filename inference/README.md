@@ -30,6 +30,25 @@ python inference/chat.py
 ```
 
 При первом запуске Transformers скачает checkpoint с Hugging Face.
+
+## Подключение обученного адаптера
+
+При запуске приложение автоматически ищет LoRA-адаптер в следующих местах (сначала более новый):
+- `/content/drive/MyDrive/CodePilot/codepilot-qwen-4stage-lora`
+- `/content/drive/MyDrive/CodePilot/codepilot-qwen-lora`
+- `/content/Hhh/output/codepilot-qwen-coder-lora`
+- `output/codepilot-qwen-coder-lora`
+
+В консоли должно появиться сообщение `LoRA-адаптер CodePilot подключён`. Если адаптер не найден, программа явно предупредит, что работает базовая модель без дообучения.
+
+Можно задать путь вручную:
+
+```bash
+python inference/chat.py --adapter "/путь/к/адаптеру"
+```
+
+Для намеренного запуска только базовой модели используй `--base-only`.
+По умолчанию генерация детерминированная (`temperature=0`) — это обычно удобнее для повторяемых ответов с кодом.
 Для изменения размера модели:
 
 ```bash
