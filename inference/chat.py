@@ -11,17 +11,6 @@ DEFAULT_MODEL = "Qwen/Qwen2.5-Coder-1.5B-Instruct"
 SYSTEM_ID_PATH = Path(__file__).with_name("system_id.txt")
 SYSTEM_ID = SYSTEM_ID_PATH.read_text(encoding="utf-8").strip()
 
-ABOUT_TEXT = f"""Я — CodePilot AI, самостоятельный программный ИИ-ассистент проекта.
-
-ОБО МНЕ
-• Название: CodePilot AI.
-• Постоянный системный ID: {SYSTEM_ID}.
-• Проект CodePilot AI создан независимым разработчиком из России.
-• В текущей конфигурации для генерации ответов используется одна загруженная модель.
-• Другие ИИ-модели и сторонние AI API в этой CLI-сборке не подключены.
-• CodePilot AI — отдельный программный проект со своей конфигурацией, интерфейсом и системными правилами.
-"""
-
 SYSTEM_PROMPT = f"""Ты — CodePilot AI, русскоязычный ИИ-ассистент по программированию.
 
 ИДЕНТИЧНОСТЬ
@@ -121,7 +110,7 @@ def main():
         device_map="auto",
     )
     model.eval()
-    print("Готово. Команды: /about, /tech, /id, /reset, /exit.\n")
+    print("Готово. Для выхода введи /exit.\n")
 
     messages = [{"role": "system", "content": SYSTEM_PROMPT}]
     tech_text = (
@@ -140,21 +129,10 @@ def main():
         if not user_text:
             continue
 
-        command = user_text.lower()
-        if command in {"/exit", "/quit"}:
+        if user_text.lower() == "/exit":
             break
-        if command == "/about":
-            print("\nCodePilot:\n" + ABOUT_TEXT + "\n")
-            continue
-        if command == "/tech":
-            print("\nCodePilot — техническая информация:\n" + tech_text + "\n")
-            continue
-        if command == "/id":
-            print("\nCodePilot System ID: " + SYSTEM_ID + "\n")
-            continue
-        if command == "/reset":
-            messages = [{"role": "system", "content": SYSTEM_PROMPT}]
-            print("Диалог очищен.\n")
+        if user_text.startswith("/"):
+            print("\nCodePilot: Доступна только команда /exit.\n")
             continue
 
         # Give short, deterministic identity answers instead of letting the
